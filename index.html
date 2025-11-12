@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Directory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== NAVIGATION BAR ===== -->
+  <nav>
+    <div class="logo">Employee<span>Hub</span></div>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#directory">Directory</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section id="home" class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Welcome to <span>EmployeeHub</span></h1>
+      <p>Discover the creative minds and skilled professionals shaping our organization.</p>
+      <a href="#directory" class="btn">Meet Our Team</a>
+    </div>
+  </section>
+
+  <!-- ===== DIRECTORY SECTION ===== -->
+  <section id="directory" class="directory">
+    <h2 class="section-title">Our Team</h2>
+    <p class="subtitle">Click on any employee card to know more</p>
+    <div class="employee-container" id="employeeContainer"></div>
+  </section>
+
+  <!-- ===== ABOUT SECTION ===== -->
+  <section id="about" class="about">
+    <div class="about-box">
+      <h2>About This Project</h2>
+      <p>This webpage is a creative web development assignment designed by <strong>Umar Shaik</strong>.  
+      It showcases how <strong>HTML</strong>, <strong>CSS</strong>, and <strong>XML</strong> can be combined to create a dynamic, visually rich webpage.  
+      Employee data is loaded dynamically from XML using JavaScript.</p>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p>Created by Umar Shaik | © 2025 EmployeeHub</p>
+  </footer>
+
+  <!-- ===== MODAL POPUP ===== -->
+  <div id="empModal" class="modal">
+    <div class="modal-content">
+      <span id="closeModal">&times;</span>
+      <div class="modal-header">
+        <div class="avatar-big" id="empAvatar"></div>
+        <h2 id="empName"></h2>
+        <p id="empDept" class="modal-dept"></p>
+      </div>
+      <div class="modal-body">
+        <p><strong>Email:</strong> <span id="empEmail"></span></p>
+        <p><strong>Salary:</strong> <span id="empSalary"></span></p>
+        <p><strong>Experience:</strong> <span id="empExperience"></span></p>
+        <p><strong>Phone:</strong> <span id="empPhone"></span></p>
+        <blockquote id="empQuote"></blockquote>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPT ===== -->
+  <script>
+    let employeesData = [];
+
+    fetch('employees.xml')
+      .then(res => res.text())
+      .then(data => {
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(data, "application/xml");
+        const employees = xml.getElementsByTagName("employee");
+        let output = "";
+
+        for (let i = 0; i < employees.length; i++) {
+          const emp = employees[i];
+          const name = emp.getElementsByTagName("name")[0].textContent;
+          const dept = emp.getElementsByTagName("department")[0].textContent;
+          const email = emp.getElementsByTagName("email")[0].textContent;
+          const salary = emp.getElementsByTagName("salary")[0]?.textContent || "";
+          const exp = emp.getElementsByTagName("experience")[0]?.textContent || "";
+          const phone = emp.getElementsByTagName("phone")[0]?.textContent || "";
+          const quote = emp.getElementsByTagName("quote")[0]?.textContent || "";
+
+          employeesData.push({ name, dept, email, salary, exp, phone, quote });
+
+          output += `
+            <div class="card" onclick="showEmployee(${i})">
+              <div class="avatar">${name.charAt(0)}</div>
+              <h3>${name}</h3>
+              <p class="dept">${dept}</p>
+              <p class="email">${email}</p>
+            </div>`;
+        }
+
+        document.getElementById("employeeContainer").innerHTML = output;
+      });
+
+    function showEmployee(index) {
+      const e = employeesData[index];
+      document.getElementById("empName").textContent = e.name;
+      document.getElementById("empDept").textContent = e.dept;
+      document.getElementById("empEmail").textContent = e.email;
+      document.getElementById("empSalary").textContent = e.salary;
+      document.getElementById("empExperience").textContent = e.exp;
+      document.getElementById("empPhone").textContent = e.phone;
+      document.getElementById("empQuote").textContent = e.quote;
+      document.getElementById("empAvatar").textContent = e.name.charAt(0);
+      document.getElementById("empModal").style.display = "flex";
+    }
+
+    document.getElementById("closeModal").onclick = () => {
+      document.getElementById("empModal").style.display = "none";
+    };
+
+    window.onclick = e => {
+      if (e.target == document.getElementById("empModal")) {
+        document.getElementById("empModal").style.display = "none";
+      }
+    };
+  </script>
+</body>
+</html>
